@@ -15,11 +15,11 @@ public final class GetUser {
                 GetConfigProperties.get(prefix + "password"));
     }
 
-    public static User admin() {
+    public static User adminCredentials() {
         return load("admin");
     }
 
-    public static User customer() {
+    public static User customerCredentials() {
         return load("customer");
     }
 }

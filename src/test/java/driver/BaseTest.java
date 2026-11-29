@@ -23,7 +23,7 @@ public abstract class BaseTest {
         }
     }
 
-    public WebDriver getDriver() {
-        return driver;
+    public String getCurrentURL() {
+        return driver.getCurrentUrl();
     }
 }

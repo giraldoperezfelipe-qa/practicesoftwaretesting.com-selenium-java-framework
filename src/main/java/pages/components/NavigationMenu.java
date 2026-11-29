@@ -14,7 +14,7 @@ public class NavigationMenu extends BasePage {
     }
 
     public String retrieveUsernameInMenu() {
-        return driver.findElement(usernameInMenu).getText();
+        return getTextFromElement(usernameInMenu);
     }
 
     public void clickLoginButton() {
