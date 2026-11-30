@@ -16,8 +16,8 @@ public final class Assertions {
         );
     }
 
-    public static void assertStringEqualsOtherString(
-            String firstString, String secondString, String errorMessage) {
-        assertEquals(Objects.requireNonNull(firstString), secondString, errorMessage);
+    //Use generic types in order to compare anything equal: String, int, etc
+    public static <T> void assertEqualsValue(T expected, T actual, String errorMessage) {
+        assertEquals(Objects.requireNonNull(expected), actual, errorMessage);
     }
 }

@@ -21,5 +21,5 @@ public class InvalidLoginScenario {
     public String loginError;
 
     @JsonProperty("response_code")
-    public String responseCode;
+    public Integer responseCode;
 }

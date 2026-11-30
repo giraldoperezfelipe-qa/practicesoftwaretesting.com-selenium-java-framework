@@ -45,6 +45,10 @@ public final class GetConfigProperties {
         return get("base.url");
     }
 
+    public static String getApiUrl() {
+        return get("api.url");
+    }
+
     private static boolean isBlank(String s) {
         return s == null || s.isBlank();
     }
