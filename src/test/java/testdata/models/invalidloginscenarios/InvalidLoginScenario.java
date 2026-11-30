@@ -1,9 +1,7 @@
 package testdata.models.invalidloginscenarios;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.ToString;
 
-@ToString(of = "title")
 public class InvalidLoginScenario {
     public String title;
 
@@ -22,4 +20,9 @@ public class InvalidLoginScenario {
 
     @JsonProperty("response_code")
     public Integer responseCode;
+
+    @Override
+    public String toString() {
+        return title != null ? title : "Unnamed Scenario";
+    }
 }

@@ -16,15 +16,25 @@ public class ScreenshotOnFailureExtension implements TestWatcher {
 
     @Override
     public void testFailed(@NonNull ExtensionContext context, Throwable cause) {
+        attachScreenshot(context);
+    }
+
+    private void attachScreenshot(ExtensionContext context) {
         WebDriver driver = extractDriver(context);
         if (driver instanceof TakesScreenshot takesScreenshot) {
-            byte[] screenshotBytes = takesScreenshot.getScreenshotAs(OutputType.BYTES);
-            Allure.attachment(
-                    "Failure Screenshot - " + context.getDisplayName(),
-                    "image/png",
-                    new ByteArrayInputStream(screenshotBytes),
-                    AttachmentOptions.withFileExtension(".png")
-            );
+            try {
+                byte[] screenshotBytes = takesScreenshot.getScreenshotAs(OutputType.BYTES);
+                if (screenshotBytes.length > 0) {
+                    Allure.attachment(
+                            "Failure Screenshot - " + context.getDisplayName(),
+                            "image/png",
+                            new ByteArrayInputStream(screenshotBytes),
+                            AttachmentOptions.withFileExtension(".png")
+                    );
+                }
+            } catch (Exception ignored) {
+                // Avoid masking the original test failure if browser capture fails
+            }
         }
     }
 

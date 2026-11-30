@@ -3,6 +3,7 @@ package tests;
 import driver.BaseTest;
 import helpers.HttpResponseListener;
 import models.User;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -57,7 +58,8 @@ public class AuthenticationTest extends BaseTest {
     }
 
     //Run tests for each position of the stream
-    @ParameterizedTest(name = "Login as {0}")
+    @DisplayName("Login process as: ")
+    @ParameterizedTest(name = "{0}")
     //Receive the test data from the previous stream
     @MethodSource("usersToTest")
     public void doLoginProcessWithUsers(User user, String expectedPath) {
@@ -82,6 +84,7 @@ public class AuthenticationTest extends BaseTest {
         );
     }
 
+    @DisplayName("Invalid scenario: ")
     @ParameterizedTest(name = "{0}")
     @MethodSource(INVALID_FORM_LOGIN_DATA_PROVIDERS_PATH + "onlyEmailScenarios")
     void checkLoginFormWithOnlyEmailScenarios(InvalidLoginScenario invalidLoginScenario) {
@@ -102,6 +105,7 @@ public class AuthenticationTest extends BaseTest {
         );
     }
 
+    @DisplayName("Invalid scenario: ")
     @ParameterizedTest(name = "{0}")
     @MethodSource(INVALID_FORM_LOGIN_DATA_PROVIDERS_PATH + "onlyPasswordScenarios")
     void checkLoginFormWithOnlyPasswordScenarios(InvalidLoginScenario invalidLoginScenario) {
@@ -115,13 +119,14 @@ public class AuthenticationTest extends BaseTest {
                         null,
                         invalidLoginScenario.passwordError,
                         null,
-                        "email"
+                        "password"
                 ),
                 "Password error message is not okay or written as it should, it was: "
                         + authenticationPage.getPasswordErrorMessage()
         );
     }
 
+    @DisplayName("Invalid scenario: ")
     @ParameterizedTest(name = "{0}")
     @MethodSource(INVALID_FORM_LOGIN_DATA_PROVIDERS_PATH + "sharedScenarios")
     void checkLoginFormWithSharedScenarios(InvalidLoginScenario invalidLoginScenario) {
