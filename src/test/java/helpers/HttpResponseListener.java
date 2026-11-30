@@ -10,12 +10,12 @@ import org.openqa.selenium.devtools.HasDevTools;
 import org.openqa.selenium.devtools.v157.network.Network;
 import org.openqa.selenium.devtools.v157.network.model.RequestId;
 
-public class HttpRequestsListener {
+public class HttpResponseListener {
 
     private final AtomicInteger statusCode = new AtomicInteger(-1);
     private final AtomicReference<String> responseBody = new AtomicReference<>();
 
-    public HttpRequestsListener(WebDriver driver, String endpointSubstring) {
+    public HttpResponseListener(WebDriver driver, String endpointSubstring) {
         if (driver instanceof HasDevTools hasDevTools) {
             DevTools devTools = hasDevTools.getDevTools();
             devTools.createSession();

@@ -30,6 +30,7 @@ public final class DriverFactory {
             default:
                 ChromeOptions options = new ChromeOptions();
                 options.addArguments("--start-maximized");
+                options.setBrowserVersion("157");
                 driver = new ChromeDriver(options);
         }
         driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(30));
