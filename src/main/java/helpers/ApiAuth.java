@@ -6,7 +6,7 @@ import java.net.URI;
 import java.net.http.*;
 
 import static constants.Constants.USER_LOGIN_API_PATH;
-import static helpers.GetConfigProperties.getBaseUrl;
+import static helpers.GetConfigProperties.getApiUrl;
 
 public class ApiAuth {
     private static final HttpClient CLIENT = HttpClient.newHttpClient();
@@ -17,7 +17,7 @@ public class ApiAuth {
                 java.util.Map.of("email", email, "password", password));
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(getBaseUrl() + USER_LOGIN_API_PATH))
+                .uri(URI.create(getApiUrl() + USER_LOGIN_API_PATH))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
