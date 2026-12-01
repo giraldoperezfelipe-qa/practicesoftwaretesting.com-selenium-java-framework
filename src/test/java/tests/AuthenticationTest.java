@@ -163,7 +163,7 @@ public class AuthenticationTest extends BaseTest {
         );
     }
 
-    @DisplayName("Going to the home tab maintains the session")
+    @DisplayName("Going to the home tab maintains the session: ")
     @ParameterizedTest(name = "{0}")
     @MethodSource(USERS_TO_LOGIN_DATA_PROVIDERS_PATH + "getUsersToTestAndExpectedPath")
     void goingToHomeTabMaintainsTheSession(User user, String expectedPath) {
