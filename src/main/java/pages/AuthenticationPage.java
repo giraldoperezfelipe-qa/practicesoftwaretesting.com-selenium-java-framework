@@ -59,11 +59,9 @@ public class AuthenticationPage extends BasePage {
     public void fillAndSendLoginForm(String email, String password) {
         waitForElementToBeVisible(emailInput);
         waitForElementToBeVisible(passwordInput);
-        driver.findElement(emailInput).clear();
-        driver.findElement(passwordInput).clear();
-        driver.findElement(emailInput).sendKeys(email);
-        driver.findElement(passwordInput).sendKeys(password);
-        driver.findElement(loginButton).click();
+        typeInElement(emailInput, email);
+        typeInElement(passwordInput, password);
+        clickElement(loginButton);
     }
 
     public boolean compareErrorMessageForEmailOrPasswordOrBothError(
@@ -108,7 +106,7 @@ public class AuthenticationPage extends BasePage {
     private void syncSingleErrorState(boolean expectedVisible, By locator, Runnable waitUntilVisible) {
         if (expectedVisible) {
             waitUntilVisible.run();
-        } else if (!elementMustNotBeVisible(locator)) {
+        } else if (elementsAreVisible(locator)) {
             throw new AssertionError(
                     "This element must not be visible, please check: " + locator
             );

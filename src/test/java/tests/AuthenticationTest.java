@@ -5,30 +5,29 @@ import helpers.HttpResponseListener;
 import models.User;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import pages.AuthenticationPage;
 import pages.HomePage;
 import pages.components.NavigationMenu;
 import testdata.models.invalidloginscenarios.InvalidLoginScenario;
 
-import java.util.stream.Stream;
-
 import static assertions.Assertions.*;
 import static constants.Constants.*;
 import static helpers.GetConfigProperties.getApiUrl;
-import static helpers.GetUser.*;
 import static constants.Constants.INVALID_FORM_LOGIN_DATA_PROVIDERS_PATH;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class AuthenticationTest extends BaseTest {
     HttpResponseListener httpResponseListener = null;
 
-    static Stream<Arguments> usersToTest() {
-        return Stream.of(
-                Arguments.of(adminCredentials(), ADMIN_DASHBOARD_PATH),
-                Arguments.of(customerCredentials(), CUSTOMER_ACCOUNT_PATH)
-        );
+    public String loginUserUsingAPIAndRetrieveSessionToken
+            (HomePage homePage, User user, String basePath) {
+        String sessionToken = homePage.loginByAPIAndRetrieveSessionToken(user);
+        homePage.goToHomePage();
+        homePage.setSessionTokenInBrowser(sessionToken);
+        homePage.goToBasePageWithPath(basePath);
+
+        return sessionToken;
     }
 
     public AuthenticationPage goToLoginFormAndFillIt
@@ -61,15 +60,14 @@ public class AuthenticationTest extends BaseTest {
     @DisplayName("Login process as: ")
     @ParameterizedTest(name = "{0}")
     //Receive the test data from the previous stream
-    @MethodSource("usersToTest")
+    @MethodSource(USERS_TO_LOGIN_DATA_PROVIDERS_PATH + "getUsersToTestAndExpectedPath")
     public void doLoginProcessWithUsers(User user, String expectedPath) {
         HomePage homePage = new HomePage(driver);
         NavigationMenu navigationMenu = new NavigationMenu(driver);
 
-        String token = homePage.loginByAPIAndRetrieveSessionToken(user);
-        homePage.goToHomePage();
-        homePage.setSessionTokenInBrowser(token);
-        homePage.goToBasePageWithPath(expectedPath);
+        loginUserUsingAPIAndRetrieveSessionToken(homePage, user, expectedPath);
+
+        String retrievedUsername = navigationMenu.retrieveUsernameInMenu();
 
         assertStringContainsOtherString(
                 getCurrentURL(),
@@ -80,7 +78,7 @@ public class AuthenticationTest extends BaseTest {
         assertEqualsValue(
                 user.name(),
                 navigationMenu.retrieveUsernameInMenu(),
-                "Expected username doesn't match, it was: "
+                "Expected username doesn't match, it was: " + retrievedUsername
         );
     }
 
@@ -162,6 +160,38 @@ public class AuthenticationTest extends BaseTest {
                         "login"
                 ),
                 "Unexpected error message state for scenario: " + invalidLoginScenario.title
+        );
+    }
+
+    @DisplayName("Going to the home tab maintains the session")
+    @ParameterizedTest(name = "{0}")
+    @MethodSource(USERS_TO_LOGIN_DATA_PROVIDERS_PATH + "getUsersToTestAndExpectedPath")
+    void goingToHomeTabMaintainsTheSession(User user, String expectedPath) {
+        HomePage homePage = new HomePage(driver);
+        NavigationMenu navigationMenu = new NavigationMenu(driver);
+
+        String loginSessionToken = loginUserUsingAPIAndRetrieveSessionToken(homePage, user, expectedPath);
+        navigationMenu.clickHomeTab();
+
+        String retrievedSessionToken = homePage.getSessionTokenFromBrowser();
+        String retrievedUsername = navigationMenu.retrieveUsernameInMenu();
+
+        assertEqualsValue(
+                BASE_PATH,
+                getCurrentURL(),
+                "Expected URL to be home page, but was: " + getCurrentURL()
+        );
+
+        assertEqualsValue(
+                loginSessionToken,
+                retrievedSessionToken,
+                "Session doesn't match with the login, please check"
+        );
+
+        assertEqualsValue(
+                user.name(),
+                navigationMenu.retrieveUsernameInMenu(),
+                "Expected username doesn't match, it was: " + retrievedUsername
         );
     }
 }
