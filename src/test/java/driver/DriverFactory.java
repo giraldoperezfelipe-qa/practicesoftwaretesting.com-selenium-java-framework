@@ -38,8 +38,15 @@ public final class DriverFactory {
         return driver;
     }
 
-    public static void quitDriver(WebDriver driver) {
-        driver.quit();
-        DRIVER.remove();
+    public static WebDriver getDriver() {
+        return DRIVER.get();
+    }
+
+    public static void quitDriver() {
+        WebDriver driver = DRIVER.get();
+        if (driver != null) {
+            driver.quit();
+            DRIVER.remove();
+        }
     }
 }

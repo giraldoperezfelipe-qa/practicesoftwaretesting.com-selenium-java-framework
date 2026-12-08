@@ -6,32 +6,26 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.openqa.selenium.WebDriver;
 
-import java.time.Duration;
-
 @ExtendWith(ScreenshotOnFailureExtension.class)
-public abstract class BaseTest implements ScreenshotOnFailureExtension.DriverProvider {
+public abstract class BaseTest {
     protected WebDriver driver;
 
     @BeforeEach
     public void setUp() {
         driver = DriverFactory.createDriver(System.getProperty("browser", "chrome"));
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
         driver.manage().window().maximize();
-    }
-
-    @Override
-    public WebDriver getDriver() {
-        return driver;
     }
 
     @AfterEach
     public void tearDown() {
-        if (driver != null) {
-            DriverFactory.quitDriver(driver);
-        }
+        DriverFactory.quitDriver();
+    }
+
+    protected WebDriver driver() {
+        return DriverFactory.getDriver();
     }
 
     public String getCurrentURL() {
-        return driver.getCurrentUrl();
+        return DriverFactory.getDriver().getCurrentUrl();
     }
 }
