@@ -14,6 +14,10 @@ public class NavigationMenu extends BasePage {
         super(driver);
     }
 
+    public void waitForUsernameInMenuToBeVisible() {
+        waitForElementToBeVisible(usernameInMenu);
+    }
+
     public String retrieveUsernameInMenu() {
         return getTextFromElement(usernameInMenu);
     }
