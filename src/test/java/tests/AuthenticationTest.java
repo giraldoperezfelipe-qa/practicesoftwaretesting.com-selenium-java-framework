@@ -3,6 +3,7 @@ package tests;
 import driver.BaseTest;
 import helpers.HttpResponseListener;
 import models.User;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -14,14 +15,22 @@ import testdata.models.invalidloginscenarios.InvalidLoginScenario;
 import static assertions.Assertions.*;
 import static constants.Constants.*;
 import static helpers.GetConfigProperties.getApiUrl;
-import static constants.Constants.INVALID_FORM_LOGIN_DATA_PROVIDERS_PATH;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class AuthenticationTest extends BaseTest {
-    HttpResponseListener httpResponseListener = null;
+    private HomePage homePage;
+    private AuthenticationPage authenticationPage;
+    private NavigationMenu navigationMenu;
 
-    public String loginUserUsingAPIAndRetrieveSessionToken
-            (HomePage homePage, User user, String basePath) {
+    @BeforeEach
+    void initPages() {
+        homePage = new HomePage(driver());
+        authenticationPage = new AuthenticationPage(driver());
+        navigationMenu = new NavigationMenu(driver());
+    }
+
+    private String loginUserUsingAPIAndRetrieveSessionToken
+            (User user, String basePath) {
         String sessionToken = homePage.loginByAPIAndRetrieveSessionToken(user);
         homePage.goToHomePage();
         homePage.setSessionTokenInBrowser(sessionToken);
@@ -30,12 +39,8 @@ public class AuthenticationTest extends BaseTest {
         return sessionToken;
     }
 
-    public AuthenticationPage goToLoginFormAndFillIt
+    private HttpResponseListener goToLoginFormAndFillIt
             (InvalidLoginScenario invalidLoginScenario) {
-        HomePage homePage = new HomePage(driver);
-        AuthenticationPage authenticationPage = new AuthenticationPage(driver);
-        NavigationMenu navigationMenu = new NavigationMenu(driver);
-
         homePage.goToHomePage();
         navigationMenu.clickLoginButton();
 
@@ -43,17 +48,18 @@ public class AuthenticationTest extends BaseTest {
         assertStringContainsOtherString(
                 getCurrentURL(),
                 AUTH_LOGIN_PATH,
-                "Expected URL to be present, but was: " + getCurrentURL()
+                () -> URL_NOT_PRESENT_ERROR + getCurrentURL()
         );
 
+        HttpResponseListener httpResponseListener = null;
         if (invalidLoginScenario.responseCode != null) {
             httpResponseListener =
-                    new HttpResponseListener(driver, getApiUrl() + USER_LOGIN_API_PATH);
+                    new HttpResponseListener(driver(), getApiUrl() + USER_LOGIN_API_PATH);
         }
 
         authenticationPage.fillAndSendLoginForm(invalidLoginScenario.email, invalidLoginScenario.password);
 
-        return authenticationPage;
+        return httpResponseListener;
     }
 
     //Run tests for each position of the stream
@@ -62,32 +68,29 @@ public class AuthenticationTest extends BaseTest {
     //Receive the test data from the previous stream
     @MethodSource(USERS_TO_LOGIN_DATA_PROVIDERS_PATH + "getUsersToTestAndExpectedPath")
     public void doLoginProcessWithUsers(User user, String expectedPath) {
-        HomePage homePage = new HomePage(driver);
-        NavigationMenu navigationMenu = new NavigationMenu(driver);
+        loginUserUsingAPIAndRetrieveSessionToken(user, expectedPath);
 
-        loginUserUsingAPIAndRetrieveSessionToken(homePage, user, expectedPath);
-
+        navigationMenu.waitForUsernameInMenuToBeVisible();
         String retrievedUsername = navigationMenu.retrieveUsernameInMenu();
 
         assertStringContainsOtherString(
                 getCurrentURL(),
                 expectedPath,
-                "Expected URL to be present, but was: " + getCurrentURL()
+                () -> URL_NOT_PRESENT_ERROR + getCurrentURL()
         );
 
         assertEqualsValue(
                 user.name(),
-                navigationMenu.retrieveUsernameInMenu(),
-                "Expected username doesn't match, it was: " + retrievedUsername
+                retrievedUsername,
+                () -> USERNAME_DOES_NOT_MATCH_ERROR + retrievedUsername
         );
     }
 
     @DisplayName("Invalid scenario: ")
     @ParameterizedTest(name = "{0}")
     @MethodSource(INVALID_FORM_LOGIN_DATA_PROVIDERS_PATH + "onlyEmailScenarios")
-    void checkLoginFormWithOnlyEmailScenarios(InvalidLoginScenario invalidLoginScenario) {
-        AuthenticationPage authenticationPage =
-                goToLoginFormAndFillIt(invalidLoginScenario);
+    public void checkLoginFormWithOnlyEmailScenarios(InvalidLoginScenario invalidLoginScenario) {
+        goToLoginFormAndFillIt(invalidLoginScenario);
 
         authenticationPage.waitForEmailErrorMessageToBeVisible();
 
@@ -97,18 +100,16 @@ public class AuthenticationTest extends BaseTest {
                         null,
                         null,
                         "email"
-                ),
-                "Email error message is not okay or written as it should, it was: "
-                        + authenticationPage.getEmailErrorMessage()
+                ), () ->
+                        "Email" + ERROR_MESSAGE_NOT_OKAY + authenticationPage.getEmailErrorMessage()
         );
     }
 
     @DisplayName("Invalid scenario: ")
     @ParameterizedTest(name = "{0}")
     @MethodSource(INVALID_FORM_LOGIN_DATA_PROVIDERS_PATH + "onlyPasswordScenarios")
-    void checkLoginFormWithOnlyPasswordScenarios(InvalidLoginScenario invalidLoginScenario) {
-        AuthenticationPage authenticationPage =
-                goToLoginFormAndFillIt(invalidLoginScenario);
+    public void checkLoginFormWithOnlyPasswordScenarios(InvalidLoginScenario invalidLoginScenario) {
+        goToLoginFormAndFillIt(invalidLoginScenario);
 
         authenticationPage.waitForPasswordErrorMessageToBeVisible();
 
@@ -118,17 +119,17 @@ public class AuthenticationTest extends BaseTest {
                         invalidLoginScenario.passwordError,
                         null,
                         "password"
-                ),
-                "Password error message is not okay or written as it should, it was: "
-                        + authenticationPage.getPasswordErrorMessage()
+                ), () ->
+                        "Password" + ERROR_MESSAGE_NOT_OKAY + authenticationPage.getPasswordErrorMessage()
         );
     }
 
     @DisplayName("Invalid scenario: ")
     @ParameterizedTest(name = "{0}")
     @MethodSource(INVALID_FORM_LOGIN_DATA_PROVIDERS_PATH + "sharedScenarios")
-    void checkLoginFormWithSharedScenarios(InvalidLoginScenario invalidLoginScenario) {
-        AuthenticationPage authenticationPage = goToLoginFormAndFillIt(invalidLoginScenario);
+    public void checkLoginFormWithSharedScenarios(InvalidLoginScenario invalidLoginScenario) {
+        HttpResponseListener httpResponseListener =
+                goToLoginFormAndFillIt(invalidLoginScenario);
 
         authenticationPage.syncLoginErrorStates(
                 invalidLoginScenario.emailError != null,
@@ -142,13 +143,13 @@ public class AuthenticationTest extends BaseTest {
             assertEqualsValue(
                     invalidLoginScenario.responseCode,
                     responseCode,
-                    "Expected login to fail with code 401, actual was: " + responseCode
+                    () -> "Expected login to fail with code 401, actual was: " + responseCode
                             + ". Please check the request for: " + USER_LOGIN_API_PATH
             );
             assertEqualsValue(
                     "{\"error\":\"Unauthorized\"}",
                     responseBody,
-                    "Expected response body doesn't match, actual was: " + responseBody
+                    () -> RESPONSE_BODY_DOES_NOT_MATCH_ERROR + responseBody
             );
         }
 
@@ -158,40 +159,38 @@ public class AuthenticationTest extends BaseTest {
                         invalidLoginScenario.passwordError,
                         invalidLoginScenario.loginError,
                         "login"
-                ),
-                "Unexpected error message state for scenario: " + invalidLoginScenario.title
+                ), () ->
+                        UNEXPECTED_ERROR_MESSAGE + invalidLoginScenario.title
         );
     }
 
     @DisplayName("Going to the home tab maintains the session: ")
     @ParameterizedTest(name = "{0}")
     @MethodSource(USERS_TO_LOGIN_DATA_PROVIDERS_PATH + "getUsersToTestAndExpectedPath")
-    void goingToHomeTabMaintainsTheSession(User user, String expectedPath) {
-        HomePage homePage = new HomePage(driver);
-        NavigationMenu navigationMenu = new NavigationMenu(driver);
-
-        String loginSessionToken = loginUserUsingAPIAndRetrieveSessionToken(homePage, user, expectedPath);
+    public void goingToHomeTabMaintainsTheSession(User user, String expectedPath) {
+        String loginSessionToken = loginUserUsingAPIAndRetrieveSessionToken(user, expectedPath);
         navigationMenu.clickHomeTab();
 
+        navigationMenu.waitForUsernameInMenuToBeVisible();
         String retrievedSessionToken = homePage.getSessionTokenFromBrowser();
         String retrievedUsername = navigationMenu.retrieveUsernameInMenu();
 
         assertEqualsValue(
                 BASE_PATH,
                 getCurrentURL(),
-                "Expected URL to be home page, but was: " + getCurrentURL()
+                () -> EXPECTED_URL_TO_BE_HOME_PAGE_ERROR + getCurrentURL()
         );
 
         assertEqualsValue(
                 loginSessionToken,
                 retrievedSessionToken,
-                "Session doesn't match with the login, please check"
+                () -> SESSION_DOES_NOT_MATCH_WITH_LOGIN_ERROR
         );
 
         assertEqualsValue(
                 user.name(),
-                navigationMenu.retrieveUsernameInMenu(),
-                "Expected username doesn't match, it was: " + retrievedUsername
+                retrievedUsername,
+                () -> USERNAME_DOES_NOT_MATCH_ERROR + retrievedUsername
         );
     }
 }
