@@ -26,6 +26,20 @@ public abstract class BasePage {
         driver.get(getBaseUrl() + path);
     }
 
+    public String getTextFromElement(By locator) {
+        return driver.findElement(locator).getText();
+    }
+
+    public void clickElement(By locator) {
+        driver.findElement(locator).click();
+    }
+
+    public void typeInElement(By locator, String text) {
+        WebElement webElement = driver.findElement(locator);
+        webElement.clear();
+        webElement.sendKeys(text);
+    }
+
     //Override explicit wait, so it can receive no arguments
     protected Wait<WebDriver> explicitWait() {
         return explicitWait(2);
@@ -41,8 +55,11 @@ public abstract class BasePage {
                 .until(ExpectedConditions.visibilityOfElementLocated(locator));
     }
 
-    public String getTextFromElement(By locator) {
-        return driver.findElement(locator).getText();
+    public boolean elementsAreVisible(By locator) {
+        //Retrieve a list of elements based on the locator
+        List<WebElement> myElementList = driver.findElements(locator);
+        //If list is empty, then the element is not visible
+        return !myElementList.isEmpty();
     }
 
     public String loginByAPIAndRetrieveSessionToken(User user) {
@@ -61,10 +78,9 @@ public abstract class BasePage {
                 "window.localStorage.setItem('auth-token', arguments[0]);", sessionToken);
     }
 
-    public boolean elementMustNotBeVisible(By locator) {
-        //Retrieve a list of elements based on the locator
-        List<WebElement> myElementList = driver.findElements(locator);
-        //If list is empty, then the element is not visible
-        return myElementList.isEmpty();
+    public String getSessionTokenFromBrowser() {
+        Object token = ((JavascriptExecutor) driver)
+                .executeScript("return window.localStorage.getItem('auth-token');");
+        return token != null ? token.toString() : null;
     }
 }

@@ -8,7 +8,7 @@ import testdata.models.invalidloginscenarios.InvalidLoginScenario;
 import testdata.models.invalidloginscenarios.InvalidLoginScenariosListWrapper;
 import utils.JsonDataReader;
 
-public final class InvalidLoginDataProviders {
+public final class InvalidLoginData {
     private static final String RESOURCE_PATH =
             "testdata/invalid_credentials_login_form.json";
     private static final InvalidLoginScenariosListWrapper SCENARIOS =
