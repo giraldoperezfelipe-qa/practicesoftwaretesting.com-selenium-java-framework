@@ -57,12 +57,12 @@ Make sure the following tools are installed and configured on your machine:
 ## 🏃‍♂️ Running Tests 
 1. **Run all tests**
 ```bash
-mvn clean test
+mvn clean verify
 ```
 
 2. **Run a specific test class**
 ```bash
-mvn test -Dtest=LoginTest
+mvn clean verify -Dtest=LoginTest
 ```
 
 ## 📊 Allure Reporting
