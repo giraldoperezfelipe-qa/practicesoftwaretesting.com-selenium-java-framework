@@ -23,7 +23,7 @@ public class NavigationMenu extends BasePage {
     }
 
     public void clickLoginButton() {
-        explicitWait().until(ExpectedConditions.visibilityOfElementLocated(loginButton));
+        explicitWaitTime().until(ExpectedConditions.visibilityOfElementLocated(loginButton));
         clickElement(loginButton);
     }
 

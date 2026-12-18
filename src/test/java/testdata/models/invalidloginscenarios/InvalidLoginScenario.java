@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public class InvalidLoginScenario {
     public String title;
 
-    public String email;
+    public Object email;
 
     public String password;
 

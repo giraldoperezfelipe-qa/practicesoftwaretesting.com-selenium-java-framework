@@ -56,7 +56,7 @@ public class AuthenticationPage extends BasePage {
         waitForElementToBeVisible(loginErrorMessage);
     }
 
-    public void fillAndSendLoginForm(String email, String password) {
+    public void fillAndSendLoginForm(Object email, String password) {
         waitForElementToBeVisible(emailInput);
         waitForElementToBeVisible(passwordInput);
         typeInElement(emailInput, email);
