@@ -34,20 +34,16 @@ public abstract class BasePage {
         driver.findElement(locator).click();
     }
 
-    public void typeInElement(By locator, String text) {
+    public void typeInElement(By locator, Object text) {
         WebElement webElement = driver.findElement(locator);
         webElement.clear();
-        webElement.sendKeys(text);
-    }
-
-    //Override explicit wait, so it can receive no arguments
-    protected Wait<WebDriver> explicitWait() {
-        return explicitWait(2);
+        //Map Strings or integers to send them
+        webElement.sendKeys(String.valueOf(text));
     }
 
     //Override explicit wait, so it can receive custom "seconds" argument
-    protected Wait<WebDriver> explicitWait(int seconds) {
-        return new WebDriverWait(driver, Duration.ofSeconds(seconds));
+    protected Wait<WebDriver> explicitWaitTime() {
+        return new WebDriverWait(driver, Duration.ofSeconds(2));
     }
 
     public void waitForElementToBeVisible(By locator) {
