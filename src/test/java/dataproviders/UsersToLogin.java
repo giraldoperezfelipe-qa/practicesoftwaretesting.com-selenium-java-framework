@@ -30,13 +30,6 @@ public final class UsersToLogin {
         return load("customer");
     }
 
-    public static Stream<Arguments> getUsersToTest() {
-        return Stream.of(
-                Arguments.of(adminCredentials()),
-                Arguments.of(customerCredentials())
-        );
-    }
-
     public static Stream<Arguments> getUsersToTestAndExpectedPath() {
         return Stream.of(
                 Arguments.of(adminCredentials(), ADMIN_DASHBOARD_PATH),
