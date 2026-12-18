@@ -67,6 +67,8 @@ mvn test -Dtest=LoginTest
 
 ## 📊 Allure Reporting
 **Generate and open the Allure report**
+
+This report includes screenshots on failure!
 ```bash
 allure serve target/allure-results
 ```
