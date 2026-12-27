@@ -43,12 +43,11 @@ public abstract class BasePage {
 
     //Override explicit wait, so it can receive custom "seconds" argument
     protected Wait<WebDriver> explicitWaitTime() {
-        return new WebDriverWait(driver, Duration.ofSeconds(2));
+        return new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
     public void waitForElementToBeVisible(By locator) {
-        new WebDriverWait(driver, Duration.ofSeconds(2))
-                .until(ExpectedConditions.visibilityOfElementLocated(locator));
+        explicitWaitTime().until(ExpectedConditions.visibilityOfElementLocated(locator));
     }
 
     public boolean elementsAreVisible(By locator) {
