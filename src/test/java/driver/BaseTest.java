@@ -13,7 +13,6 @@ public abstract class BaseTest {
     @BeforeEach
     public void setUp() {
         driver = DriverFactory.createDriver(System.getProperty("browser", "chrome"));
-        driver.manage().window().maximize();
     }
 
     @AfterEach

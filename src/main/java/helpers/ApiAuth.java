@@ -26,7 +26,9 @@ public class ApiAuth {
                 CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 200) {
-            throw new IllegalStateException("Login failed with status code: " + response.statusCode());
+            throw new IllegalStateException("Login failed with status code: " + response.statusCode()
+                    + "\nRequest body was: " + body
+                    + "\nResponse was: " + response.body());
         }
         return MAPPER.readTree(response.body()).get("access_token").asText();
     }
