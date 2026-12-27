@@ -60,14 +60,22 @@ Make sure the following tools are installed and configured on your machine:
    cd practicesoftwaretesting-selenium-java-framework
 
 ## 🏃‍♂️ Running Tests 
-1. **Run all tests**
+**1. Run all tests:**
+
+**1.a. Headed:** 
 ```bash
-mvn clean verify
+mvn clean verify -Dheadless=false
 ```
+**1.b. Headless: TAKE INTO ACCOUNT THAT IT WILL TRIGGER THE CLOUDFARE VALIDATION. SO IT WON'T WORK**
+```bash
+mvn clean verify -Dheadless=true
+```
+<img width="1902" height="871" alt="-20261227-011559-292" src="https://github.com/user-attachments/assets/6716543d-fc6f-4534-975a-8d1aef71b79f" />
+
 
 2. **Run a specific test class**
 ```bash
-mvn clean verify -Dtest=LoginTest
+mvn clean verify -Dheadless=false -Dtest=LoginTest
 ```
 
 ## 📊 Allure Reporting
