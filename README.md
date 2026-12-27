@@ -2,6 +2,11 @@
 
 An end-to-end test automation framework built with **Java**, **Selenium WebDriver**, **JUnit**, and **Maven** targeting the [Practice Software Testing](https://practicesoftwaretesting.com/) demo e-commerce application.
 
+Note: Two falling scenarios exist in purpose. These scenarios are indeed bugs! 
+<img width="1816" height="468" alt="image" src="https://github.com/user-attachments/assets/6906b737-7b9b-4b50-b1bd-9c018933eda7" />
+<img width="1916" height="871" alt="image" src="https://github.com/user-attachments/assets/77c5214d-8293-43ca-b0ee-3bf906a138eb" />
+
+
 ## 🚀 Features
 
 1. **Page Object Model (POM):** Modular, maintainable page classes with centralized element locators and reusable actions.
@@ -72,3 +77,5 @@ This report includes screenshots on failure!
 ```bash
 allure serve target/allure-results
 ```
+<img width="1917" height="875" alt="image" src="https://github.com/user-attachments/assets/4286d211-99e0-45c0-be5a-323eac0be3ca" />
+
